@@ -1,0 +1,68 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+enum Role{
+  STUDENT
+  ADMIN 
+  TEACHER
+  PRINCIPAL
+}
+
+model User{
+  id Int @id @default(autoincrement())
+  name String
+  password String
+  role Role
+  email String @unique
+  student Student?
+
+  form Form[]
+}
+model Student{
+  id Int @id @default(autoincrement())
+  userid Int @unique
+  user User @relation(fields:[userid],references:[id]) 
+  semister Int
+  prn Int
+  feedback Feedback[]
+}
+
+model Form{
+  id Int @id @default(autoincrement())
+  
+  semister Int
+  creatby Int
+  admin User @relation(fields:[creatby],references:[id])
+  feedback Feedback[]
+  question Question[]
+}
+model Question{
+  id Int @id @default(autoincrement())
+  
+  text String
+  formid Int
+  form Form @relation(fields:[formid],references:[id])
+
+}
+
+model Feedback{
+  id Int @id @default(autoincrement())
+  formid Int
+  studentid Int @unique
+  answer String[]
+  form Form @relation(fields:[formid],references:[id])
+  student Student @relation(fields:[studentid],references:[id])
+  
+}
